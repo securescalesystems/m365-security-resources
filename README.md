@@ -1,110 +1,98 @@
 # Microsoft 365 Security Operations
-### Detection Engineering and Identity Security Resources
+### Conditional Access templates, KQL queries and Sentinel rules
 
-**Secure Scale Systems Ltd** | Cloud Security Consultancy | United Kingdom  
-[securescalesystems.com](https://securescalesystems.com)
-
----
-
-## About This Repository
-
-This repository contains production-ready security templates, KQL detection queries, Conditional Access policy specifications, and Microsoft Sentinel analytics rule configurations for organisations running Microsoft 365 and Microsoft Entra ID.
-
-Every resource in this repository has been deployed and validated in a live Microsoft 365 environment. These are not theoretical controls, they are operational security configurations tested against real sign-in telemetry and identity data.
-
-Organisations can use these resources to:
-
-- Assess their current Microsoft 365 security posture
-- Deploy structured Conditional Access policies aligned to Zero Trust principles
-- Build a KQL threat hunting query library in Microsoft Sentinel
-- Stand up detection rules covering the most common M365 identity attack patterns
+**Secure Scale Systems Ltd** · Microsoft cloud security engineering · United Kingdom
+[securescalesystems.com](https://www.securescalesystems.com) · [Evidence ledger](https://www.securescalesystems.com/evidence)
 
 ---
 
-## What Is Included
+## About this repository
 
-### Conditional Access Policy Templates
+Conditional Access policy templates, KQL hunting and detection queries, and Microsoft Sentinel analytics rule specifications for Microsoft 365 and Microsoft Entra ID.
 
-Five policy templates covering the core Microsoft Zero Trust identity baseline:
+These were built and tested in our own Microsoft 365 and Microsoft Sentinel lab tenant (`sss-sentinel-workspace`), not in a client or production environment. Use them as a starting point: review the prerequisites, test them in your own tenant, and tune thresholds and exclusions to your own activity before relying on them.
 
-| Policy | Purpose | Licensing Requirement |
+For detections with full test harnesses, dated lab evidence and documented limitations, see [sentinel-detections](https://github.com/RabiatuMohammed/sentinel-detections).
+
+---
+
+## What is included
+
+### Conditional Access policy templates
+
+Five templates for a baseline Zero Trust identity configuration. Each documents scope, assignments, conditions, grant controls, exclusions and validation steps.
+
+| Template | What it does | Licensing |
 |---|---|---|
-| Block Legacy Authentication | Prevent authentication via legacy protocols (IMAP, POP3, SMTP Auth, Exchange ActiveSync) | Entra ID P1 |
-| Require MFA for Administrators | Enforce MFA on all privileged directory roles | Entra ID P1 |
-| Require MFA for All Users | Enforce MFA across all users and cloud applications | Entra ID P1 |
-| Sign-in Risk MFA Step-up | Require MFA when Identity Protection flags medium or high sign-in risk | Entra ID P2 |
-| User Risk Block | Block access and require password reset on high-risk user accounts | Entra ID P2 |
+| [Block legacy authentication](conditional-access/CA-block-legacy-auth.md) | Blocks IMAP, POP3, SMTP AUTH, Exchange ActiveSync and other legacy protocols that cannot do MFA | Entra ID P1 |
+| [Require MFA for administrators](conditional-access/CA-mfa-admins.md) | Requires MFA for privileged directory roles | Entra ID P1 |
+| [Require MFA for all users](conditional-access/CA-mfa-all-users.md) | Requires MFA for all users and all resources | Entra ID P1 |
+| [Sign-in risk MFA step-up](conditional-access/CA-signin-risk-stepup.md) | Requires MFA when Identity Protection rates a sign-in medium or high risk | Entra ID P2 |
+| [User risk, require password change](conditional-access/CA-user-risk-password-change.md) | Requires MFA and a password change for high-risk users | Entra ID P2 |
 
-Each template documents: policy scope, user assignments, conditions, grant controls, exclusions, and validation steps. Templates are in the [`/conditional-access`](/conditional-access) directory.
+### KQL queries
 
-### KQL Threat Hunting Query Library
+Seven queries for identity monitoring and hunting.
 
-Eight KQL queries covering identity monitoring, authentication analysis, and detection engineering:
-
-| Query | Purpose | Data Source |
+| Query | What it looks for | Data source |
 |---|---|---|
-| Workspace Inventory | Enumerate all populated tables in a Sentinel workspace | All tables |
-| Non-Interactive Sign-In Review | Surface background authentication events from service accounts and apps | AADNonInteractiveUserSignInLogs |
-| Failed Authentication Events | Identify and baseline failed sign-in attempts | SigninLogs |
-| Privileged Account Activity | Detect role assignments, admin operations, and service principal activity | AuditLogs |
-| Sign-In Location Baseline | Establish and monitor expected sign-in geographies | SigninLogs |
-| Risky Sign-in Detection | Detect medium and high risk sign-ins flagged by Identity Protection | SigninLogs |
-| MFA Fatigue Detection | Identify MFA push bombing attempts (3 or more failures within one hour) | SigninLogs |
-| Conditional Access Failure Detection | Surface CA policy failures and potential bypass attempts | SigninLogs |
+| [detect-risky-signins.kql](kql/detect-risky-signins.kql) | Medium and high risk sign-ins flagged by Identity Protection (needs P2) | SigninLogs |
+| [detect-mfa-fatigue.kql](kql/detect-mfa-fatigue.kql) | Three or more MFA failures for one user within an hour | SigninLogs |
+| [detect-ca-failures.kql](kql/detect-ca-failures.kql) | Sign-ins that failed Conditional Access | SigninLogs |
+| [detect-privileged-activity.kql](kql/detect-privileged-activity.kql) | Role assignments, admin operations and service principal activity | AuditLogs |
+| [hunt-failed-auth.kql](kql/hunt-failed-auth.kql) | Failed sign-ins, for a baseline | SigninLogs |
+| [hunt-location-baseline.kql](kql/hunt-location-baseline.kql) | Sign-in countries, to spot locations outside the expected set | SigninLogs |
+| [hunt-noninteractive-signins.kql](kql/hunt-noninteractive-signins.kql) | Background token sign-ins from apps and devices | AADNonInteractiveUserSignInLogs |
 
-All queries are in the [`/kql`](/kql) directory with usage notes and expected results documented.
+An empty result means nothing matched in the time range. It does not prove there is no risk, so check first that the source table is receiving data.
 
-### Microsoft Sentinel Analytics Rules
+### Sentinel analytics rules
 
-Four scheduled and near-real-time detection rules mapped to MITRE ATT&CK:
+Seven rule specifications with KQL, settings and deployment notes.
 
-| Rule | Type | Severity | MITRE Coverage |
+| Rule | Type | Severity | MITRE ATT&CK |
 |---|---|---|---|
-| Geographic Anomaly Detection | Scheduled | High | T1078 - Valid Accounts |
-| Privileged Account Activity | Scheduled | High | T1078 - Valid Accounts |
-| Risky Sign-in Detection | Near Real-Time (NRT) | High | T1078 - Valid Accounts |
-| Legacy Authentication Detection | Scheduled | Medium | T1078 - Valid Accounts, Defense Evasion |
+| [RULE-001 Geographic anomaly](sentinel-rules/RULE-001-geographic-anomaly.md) | Scheduled | High | T1078 Valid Accounts |
+| [RULE-002 Privileged account activity](sentinel-rules/RULE-002-privileged-activity.md) | Scheduled | High | T1078 Valid Accounts |
+| [RULE-003 Risky sign-in](sentinel-rules/RULE-003-risky-signin-nrt.md) | Near real-time | High | T1078 Valid Accounts |
+| [RULE-004 Legacy authentication](sentinel-rules/RULE-004-legacy-auth-detection.md) | Scheduled | Medium | T1078 Valid Accounts |
+| [RULE-005 PIM privilege escalation](sentinel-rules/RULE-005-pim-privilege-escalation.md) | Scheduled, hourly | High | T1078 Valid Accounts |
+| [RULE-006 Conditional Access policy tampering](sentinel-rules/RULE-006-ca-policy-tampering.md) | Scheduled, hourly | High | T1556 Modify Authentication Process |
+| [RULE-007 MFA authentication method changes](sentinel-rules/RULE-007-mfa-auth-method-changes.md) | Scheduled, hourly | High | T1556 Modify Authentication Process |
 
-Rule specifications, KQL queries, and deployment instructions are in the [`/sentinel-rules`](/sentinel-rules) directory.
+### Security assessment framework
 
-### Security Assessment Framework
-
-A structured M365 security assessment methodology aligned to:
-
-- CIS Microsoft 365 Foundations Benchmark v3.1.0
-- Microsoft Zero Trust Maturity Model
-- NIST Cybersecurity Framework (CSF) 2.0
-- Nigeria Data Protection Regulation (NDPR) 2019 and UK GDPR
-
-Assessment documentation is in the [`/docs`](/docs) directory.
+[A structured Microsoft 365 assessment method](docs/m365-security-assessment-framework.md) referencing the CIS Microsoft 365 Foundations Benchmark v3.1.0, the Microsoft Zero Trust model, NIST CSF 2.0, the Nigeria Data Protection Act 2023 with its GAID 2025, and UK GDPR.
 
 ---
 
-## Repository Structure
+## Repository structure
 
 ```
 /
 ├── README.md
-├── kql/
-│   ├── detect-risky-signins.kql
-│   ├── detect-mfa-fatigue.kql
-│   ├── detect-ca-failures.kql
-│   ├── detect-privileged-activity.kql
-│   ├── detect-legacy-auth.kql
-│   ├── hunt-failed-auth.kql
-│   ├── hunt-location-baseline.kql
-│   └── inventory-workspace-tables.kql
-├── sentinel-rules/
-│   ├── RULE-001-geographic-anomaly.md
-│   ├── RULE-002-privileged-activity.md
-│   ├── RULE-003-risky-signin-nrt.md
-│   └── RULE-004-legacy-auth-detection.md
 ├── conditional-access/
 │   ├── CA-block-legacy-auth.md
 │   ├── CA-mfa-admins.md
 │   ├── CA-mfa-all-users.md
 │   ├── CA-signin-risk-stepup.md
-│   └── CA-user-risk-block.md
+│   └── CA-user-risk-password-change.md
+├── kql/
+│   ├── detect-ca-failures.kql
+│   ├── detect-mfa-fatigue.kql
+│   ├── detect-privileged-activity.kql
+│   ├── detect-risky-signins.kql
+│   ├── hunt-failed-auth.kql
+│   ├── hunt-location-baseline.kql
+│   └── hunt-noninteractive-signins.kql
+├── sentinel-rules/
+│   ├── RULE-001-geographic-anomaly.md
+│   ├── RULE-002-privileged-activity.md
+│   ├── RULE-003-risky-signin-nrt.md
+│   ├── RULE-004-legacy-auth-detection.md
+│   ├── RULE-005-pim-privilege-escalation.md
+│   ├── RULE-006-ca-policy-tampering.md
+│   └── RULE-007-mfa-auth-method-changes.md
 └── docs/
     └── m365-security-assessment-framework.md
 ```
@@ -113,53 +101,41 @@ Assessment documentation is in the [`/docs`](/docs) directory.
 
 ## Prerequisites
 
-To deploy the resources in this repository your organisation will need:
-
-- Microsoft 365 Business or Enterprise subscription
-- Microsoft Entra ID (formerly Azure Active Directory)
-- Entra ID P1 licensing minimum for Conditional Access policies
-- Entra ID P2 licensing for risk-based policies (CA sign-in risk and user risk templates)
-- Microsoft Sentinel deployed on a Log Analytics workspace
-- Entra ID diagnostic settings configured to stream logs to the Sentinel workspace
+- Microsoft 365 Business or Enterprise subscription with Microsoft Entra ID
+- Entra ID P1 for Conditional Access; Entra ID P2 for the risk-based templates, risky sign-in query and RULE-003
+- Microsoft Sentinel on a Log Analytics workspace
+- Entra ID diagnostic settings sending SigninLogs, AADNonInteractiveUserSignInLogs and AuditLogs to that workspace
 
 ---
 
-## Important Notes
+## Before you deploy
 
-**Break-glass account:** Before deploying any Conditional Access policy, create an emergency administrator account that is excluded from all CA policies. Failure to do this risks permanent tenant lockout. See the Conditional Access deployment guide for full instructions.
+**Emergency access account.** Create a break-glass account and exclude it, and only it, from every Conditional Access policy before you enable any of them. Day-to-day admin accounts should stay in scope of the MFA policies.
 
-**Security Defaults:** Conditional Access and Microsoft Security Defaults cannot run simultaneously. Disable Security Defaults before enabling CA policies. Ensure your break-glass account is in place first.
+**Security defaults.** Conditional Access and security defaults cannot run together. Put the break-glass account in place, then turn off security defaults before enabling the policies.
 
-**SigninLogs table naming:** In Microsoft Sentinel Log Analytics, the interactive sign-in table is named `SigninLogs` (lowercase i). Using `SignInLogs` will return a table not found error.
+**Report-only first.** Run each policy in report-only mode and review the sign-in logs before switching it on.
 
-**P2 licensing expiry:** Risk-based CA policies (sign-in risk and user risk) require active Entra ID P2 licensing. If P2 lapses, CA004 and CA005 equivalent policies will stop evaluating. Monitor licence expiry dates.
+**Licensing.** The risk-based templates depend on Entra ID P2. Without it, Identity Protection risk detail is not available to them, so check licence status as part of each review.
+
+**Table name.** The interactive sign-in table is `SigninLogs`, with a lowercase i. `SignInLogs` returns a table-not-found error.
 
 ---
 
 ## About Secure Scale Systems Ltd
 
-Secure Scale Systems Ltd is a UK-registered cloud security consultancy (Company No. 16405375) specialising in Microsoft 365 security engineering, Detection Engineering, and Identity Security. We help businesses of all sizes design, deploy, and operate enterprise-grade security controls on Microsoft cloud platforms.
+Secure Scale Systems Ltd is a UK-registered company (No. 16405375) working on Microsoft cloud security: Entra ID and Conditional Access reviews, Microsoft Sentinel engineering, KQL detection engineering, and testing whether detections actually fire.
 
-**Services:**
-- M365 and Entra ID security assessments
-- Conditional Access design and deployment
-- Microsoft Sentinel deployment and detection engineering
-- KQL query development and threat hunting
-- Security posture reviews aligned to CIS and Zero Trust frameworks
-
-[Get in touch](https://securescalesystems.com)
+[securescalesystems.com](https://www.securescalesystems.com) · hello@securescalesystems.com
 
 ---
 
-## Standards and References
+## References
 
-- [CIS Microsoft 365 Foundations Benchmark v3.1.0](https://www.cisecurity.org/benchmark/microsoft_365)
-- [Microsoft Zero Trust Maturity Model](https://learn.microsoft.com/security/zero-trust/)
+- [CIS Microsoft 365 Foundations Benchmark](https://www.cisecurity.org/benchmark/microsoft_365)
+- [Microsoft Zero Trust guidance](https://learn.microsoft.com/security/zero-trust/)
 - [NIST Cybersecurity Framework 2.0](https://www.nist.gov/cyberframework)
-- [Microsoft Entra ID Documentation](https://learn.microsoft.com/entra/)
-- [Microsoft Sentinel Documentation](https://learn.microsoft.com/azure/sentinel/)
-- [Microsoft Conditional Access Documentation](https://learn.microsoft.com/entra/identity/conditional-access/)
+- [Microsoft Entra Conditional Access documentation](https://learn.microsoft.com/entra/identity/conditional-access/)
+- [Microsoft Sentinel documentation](https://learn.microsoft.com/azure/sentinel/)
 
----
-
-*Resources in this repository are updated as controls and detection techniques evolve. Contributions and issue reports are welcome.*
+Issues and suggestions are welcome.

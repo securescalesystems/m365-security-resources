@@ -56,7 +56,7 @@ AuditLogs
 
 ## Deployment Notes
 
-Deployed and validated in sss-sentinel-workspace. Targets authentication method modification events in AuditLogs. High-fidelity rule — MFA method changes on production accounts are rare and warrant immediate investigation.
+Deployed and validated in sss-sentinel-workspace, our lab workspace. Targets authentication method modification events in AuditLogs. High-fidelity rule — MFA method changes on production accounts are rare and warrant immediate investigation.
 
 ## References
 

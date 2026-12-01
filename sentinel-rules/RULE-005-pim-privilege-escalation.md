@@ -59,7 +59,7 @@ AuditLogs
 
 ## Deployment Notes
 
-Deployed and validated in sss-sentinel-workspace. Rule fires on PIM activation events sourced from AuditLogs. Complements Content Hub rule NRT PIM Elevation Request Rejected which covers rejected activations.
+Deployed and validated in sss-sentinel-workspace, our lab workspace. Rule fires on PIM activation events sourced from AuditLogs. Complements Content Hub rule NRT PIM Elevation Request Rejected which covers rejected activations.
 
 ## References
 

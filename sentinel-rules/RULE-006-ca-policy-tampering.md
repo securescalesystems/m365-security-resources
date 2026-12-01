@@ -52,7 +52,7 @@ AuditLogs
 
 ## Deployment Notes
 
-Deployed and validated in sss-sentinel-workspace. Directly monitors the CA001-CA005 policy set. Any modification to these policies will generate an alert. Complements Content Hub rules for CA policy disabled and CA policy put into report-only mode.
+Deployed and validated in sss-sentinel-workspace, our lab workspace. Directly monitors the CA001-CA005 policy set. Any modification to these policies will generate an alert. Complements Content Hub rules for CA policy disabled and CA policy put into report-only mode.
 
 ## References
 

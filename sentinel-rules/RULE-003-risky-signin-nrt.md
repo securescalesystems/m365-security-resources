@@ -38,4 +38,4 @@ This rule operates on Identity Protection risk scores, not raw behavioural signa
 
 ## Dependencies
 
-Requires Entra ID P2 licensing, Identity Protection enabled, and SigninLogs streaming to the Sentinel workspace via Entra ID diagnostic settings. Pair with Conditional Access policies CA004 (sign-in risk MFA step-up) and CA005 (user risk block) for automated response alongside this detection alert.
+Requires Entra ID P2 licensing, Identity Protection enabled, and SigninLogs streaming to the Sentinel workspace via Entra ID diagnostic settings. Pair with Conditional Access policies CA004 (sign-in risk MFA step-up) and CA005 (user risk, require password change) for automated response alongside this detection alert.

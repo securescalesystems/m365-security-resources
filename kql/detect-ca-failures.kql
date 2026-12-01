@@ -4,8 +4,8 @@
 // Purpose: Surface CA policy failures and potential bypass attempts
 // Data Source: SigninLogs
 // Note: Table name is SigninLogs (lowercase i) not SignInLogs
-// Expected Result: Zero results confirms CA policies are not
-//                  being bypassed
+// Expected Result: Zero results means no CA failures in the time
+//                  range. It does not prove CA cannot be bypassed.
 // Action: Any results warrant immediate investigation
 // ============================================================
 
