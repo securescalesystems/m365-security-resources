@@ -37,7 +37,7 @@ Covers KQL threat hunting query library, Sentinel scheduled and NRT analytics ru
 | CIS Microsoft 365 Foundations Benchmark | v3.1.0 | Primary technical control baseline |
 | Microsoft Zero Trust Maturity Model | Current | Identity and access architecture guidance |
 | NIST Cybersecurity Framework | CSF 2.0 | Risk management and control categorisation |
-| Nigeria Data Protection Regulation | NDPR 2019 | Data handling and privacy obligations |
+| Nigeria Data Protection Act | NDPA 2023 and GAID 2025 | Data handling and privacy obligations (the GAID replaced the NDPR 2019) |
 | UK General Data Protection Regulation | UK GDPR | Data handling for UK-based entities |
 
 ---

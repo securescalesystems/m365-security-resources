@@ -4,7 +4,8 @@
 // Purpose: Identify and baseline all failed sign-in attempts
 // Data Source: SigninLogs
 // Note: Table name is SigninLogs (lowercase i) not SignInLogs
-// Expected Result: Zero results indicates a clean baseline
+// Expected Result: Zero results means no failed sign-ins in the
+//                  time range. It does not prove there is no risk.
 // ============================================================
 
 SigninLogs
